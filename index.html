@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HomeBites - Homemade Food Delivery</title>
+    <!-- Use Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container container">
+            <a href="#" class="brand" onclick="app.navigate('home')">
+                <i class="fa-solid fa-utensils"></i> HomeBites
+            </a>
+
+            <div class="hamburger" id="hamburger">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+
+            <ul class="nav-links" id="nav-links">
+                <!-- Links will be rendered dynamically based on Auth state -->
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content Application Container -->
+    <main class="main-content container">
+
+        <!-- --- HOME VIEW --- -->
+        <section id="view-home" class="view section-active">
+            <div class="hero">
+                <h1>Discover Delicious Homemade Meals</h1>
+                <p>Support local home cooks and enjoy authentic flavors.</p>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search for meals (e.g. Pasta, Biryani...)" onkeyup="app.filterMeals()">
+                    <i class="fa-solid fa-search"></i>
+                </div>
+            </div>
+
+            <div class="meals-grid" id="meals-container">
+                <!-- Meal cards will be injected here -->
+            </div>
+        </section>
+
+        <!-- --- LOGIN/REGISTER VIEW --- -->
+        <section id="view-auth" class="view">
+            <div class="auth-container">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" onclick="app.switchAuthTab('login')">Login</button>
+                    <button class="auth-tab" onclick="app.switchAuthTab('register')">Register</button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="login-form" class="auth-form active" onsubmit="app.handleLogin(event)">
+                    <h2>Welcome Back</h2>
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" required placeholder="customer@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Login</button>
+                    <div id="login-error" class="error-msg"></div>
+                </form>
+
+                <!-- Register Form -->
+                <form id="register-form" class="auth-form" onsubmit="app.handleRegister(event)">
+                    <h2>Create an Account</h2>
+                    <div class="form-group">
+                        <label for="register-name">Full Name</label>
+                        <input type="text" id="register-name" required placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Email</label>
+                        <input type="email" id="register-email" required placeholder="john@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Password</label>
+                        <input type="password" id="register-password" required placeholder="••••••••">
+                    </div>
+                    <div class="form-group">
+                        <label for="register-role">I want to...</label>
+                        <select id="register-role">
+                            <option value="customer">Order Food (Customer)</option>
+                            <option value="seller">Sell Food (Home Cook)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Register</button>
+                    <div id="register-error" class="error-msg"></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- --- MEAL DETAILS VIEW --- -->
+        <section id="view-meal-details" class="view">
+            <button class="btn btn-secondary back-btn" onclick="app.navigate('home')"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <div id="meal-details-container">
+                <!-- Details injected here -->
+            </div>
+
+            <div class="reviews-section">
+                <h3>Reviews</h3>
+                <div id="add-review-container" class="add-review-container" style="display: none;">
+                    <h4>Write a Review</h4>
+                    <form id="review-form" onsubmit="app.handleAddReview(event)">
+                        <input type="hidden" id="review-meal-id">
+                        <div class="form-group">
+                            <label>Rating</label>
+                            <select id="review-rating" required>
+                                <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                                <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                                <option value="3">⭐⭐⭐ (3/5)</option>
+                                <option value="2">⭐⭐ (2/5)</option>
+                                <option value="1">⭐ (1/5)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Comment</label>
+                            <textarea id="review-comment" rows="3" required placeholder="How was the food?"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Submit Review</button>
+                    </form>
+                </div>
+                <div id="reviews-list" class="reviews-list">
+                    <!-- Reviews injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- --- CART VIEW --- -->
+        <section id="view-cart" class="view">
+            <h2>Your Cart</h2>
+            <div class="cart-layout">
+                <div class="cart-items" id="cart-container">
+                    <!-- Cart items injected here -->
+                </div>
+                <div class="cart-summary" id="cart-summary-container">
+                    <!-- Summary injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- --- ORDERS VIEW --- -->
+        <section id="view-orders" class="view">
+            <h2>My Orders</h2>
+            <div id="orders-container" class="orders-list">
+                <!-- Orders injected here -->
+            </div>
+        </section>
+
+        <!-- --- SELLER DASHBOARD VIEW --- -->
+        <section id="view-dashboard" class="view">
+            <div class="dashboard-header">
+                <h2>Seller Dashboard</h2>
+                <button class="btn btn-primary" onclick="app.openMealModal()"><i class="fa-solid fa-plus"></i> Add New Meal</button>
+            </div>
+
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <h3>My Meals</h3>
+                    <p id="stat-meals-count">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Orders</h3>
+                    <p id="stat-orders-count">0</p>
+                </div>
+            </div>
+
+            <h3>Manage Meals</h3>
+            <div class="dashboard-meals-list" id="dashboard-meals-container">
+                <!-- Seller meals injected here -->
+            </div>
+
+            <h3>Incoming Orders</h3>
+            <div class="dashboard-orders-list" id="dashboard-orders-container">
+                <!-- Seller incoming orders injected here -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal for Adding/Editing Meals (Seller) -->
+    <div id="meal-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="app.closeMealModal()">&times;</span>
+            <h2 id="meal-modal-title">Add Meal</h2>
+            <form id="meal-form" onsubmit="app.handleSaveMeal(event)">
+                <input type="hidden" id="meal-form-id">
+                <div class="form-group">
+                    <label>Meal Name</label>
+                    <input type="text" id="meal-form-name" required placeholder="e.g. Homemade Lasagna">
+                </div>
+                <div class="form-group">
+                    <label>Price ($)</label>
+                    <input type="number" id="meal-form-price" required step="0.01" min="0" placeholder="12.99">
+                </div>
+                <div class="form-group">
+                    <label>Image URL</label>
+                    <input type="url" id="meal-form-image" required placeholder="https://example.com/image.jpg">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="meal-form-desc" rows="4" required placeholder="Describe the ingredients and flavors..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Save Meal</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">Message</div>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+</body>
+</html>
